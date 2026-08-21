@@ -1,0 +1,31 @@
+[project]
+name = "ml-dataset-health-api"
+version = "0.1.0"
+description = "A lightweight FastAPI service for profiling datasets and detecting ML data quality issues."
+authors = [
+    { name = "dileepadev", email = "251038784+dileepadev@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.141.1",
+    "numpy>=2.5.2",
+    "pandas>=3.0.5",
+    "pydantic>=2.13.4",
+    "python-multipart>=0.0.32",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.12.0",
+    "pytest>=9.1.1",
+    "ruff>=0.16.4",
+]
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B", "RUF"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
