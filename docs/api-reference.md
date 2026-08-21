@@ -47,69 +47,89 @@ Constraints:
 
 ```bash
 curl -X POST http://127.0.0.1:8000/datasets/profile \
-  -F "file=@samples/customers.csv"
+  -F "file=@samples/products.json"
 ```
 
 ### Profile response `200 OK`
 
+The example below is the real response for [`samples/products.json`](../samples/products.json), a five-row dataset with one missing price and one stock outlier.
+
 ```json
 {
   "id": "b0a1f2c3-4d5e-6f70-8a9b-0c1d2e3f4a5b",
-  "filename": "customers.csv",
+  "filename": "products.json",
   "created_at": "2026-08-21T10:32:11Z",
-  "rows": 12450,
-  "columns": 18,
-  "health_score": 87,
-  "ml_readiness": "needs_minor_cleanup",
-  "duplicate_rows": 224,
+  "rows": 5,
+  "columns": 4,
+  "health_score": 91,
+  "ml_readiness": "ready",
+  "duplicate_rows": 0,
   "column_profiles": [
     {
-      "name": "age",
-      "dtype": "int64",
-      "missing_count": 523,
-      "missing_percentage": 4.2,
-      "unique_count": 71,
-      "outlier_count": 38,
+      "name": "product_id",
+      "dtype": "str",
+      "missing_count": 0,
+      "missing_percentage": 0.0,
+      "unique_count": 5,
+      "outlier_count": null,
+      "stats": null
+    },
+    {
+      "name": "price",
+      "dtype": "float64",
+      "missing_count": 1,
+      "missing_percentage": 20.0,
+      "unique_count": 4,
+      "outlier_count": 0,
       "stats": {
-        "min": 18,
-        "max": 94,
-        "mean": 41.7,
-        "median": 40.0,
-        "std": 13.2
+        "min": 5.5,
+        "max": 42.0,
+        "mean": 18.685,
+        "median": 13.62,
+        "std": 16.8315
       }
     },
     {
-      "name": "email",
-      "dtype": "object",
+      "name": "stock",
+      "dtype": "int64",
       "missing_count": 0,
       "missing_percentage": 0.0,
-      "unique_count": 12226,
+      "unique_count": 5,
+      "outlier_count": 1,
+      "stats": {
+        "min": 0.0,
+        "max": 340.0,
+        "mean": 97.0,
+        "median": 17.0,
+        "std": 144.3156
+      }
+    },
+    {
+      "name": "category",
+      "dtype": "str",
+      "missing_count": 0,
+      "missing_percentage": 0.0,
+      "unique_count": 3,
       "outlier_count": null,
       "stats": null
     }
   ],
-  "correlations": [
-    {
-      "column_a": "income",
-      "column_b": "credit_limit",
-      "correlation": 0.97
-    }
-  ],
+  "correlations": [],
   "issues": [
     {
-      "column": "age",
+      "column": "price",
       "issue": "missing_values",
-      "percentage": 4.2
+      "percentage": 20.0
     },
     {
-      "column": "email",
-      "issue": "duplicate_values",
-      "percentage": 1.8
+      "column": "stock",
+      "issue": "outliers",
+      "percentage": 20.0
     }
   ],
   "recommendations": [
-    "Handle missing values in age",
-    "Investigate duplicate emails"
+    "Handle missing values in price",
+    "Review outliers in stock"
   ]
 }
 ```
@@ -117,15 +137,18 @@ curl -X POST http://127.0.0.1:8000/datasets/profile \
 ### Field notes
 
 - `outlier_count` and `stats` are `null` for non-numeric columns.
-- `correlations` lists only pairs at or above the high-correlation threshold (`|r| >= 0.95`).
-- `issue` values are drawn from the fixed set in [Profiling and Health Score](profiling.md#issue-types).
+- `dtype` reflects pandas 3 dtypes, so text columns report `str` rather than `object`. A column left as `object` is one holding mixed value types.
+- `correlations` lists only pairs at or above the high-correlation threshold (`|r| >= 0.95`), strongest first.
+- `issues` are sorted worst first, and `recommendations` follow the same order.
+- `issue` values come from the fixed set in [Profiling and Health Score](profiling.md#issue-types). What `percentage` means varies by issue type — see that table.
+- `duplicate_rows` counts fully duplicated rows; its entry in `issues` has a `column` of `null`.
 
 ### Profile errors
 
 | Status | Condition |
 | --- | --- |
 | `400 Bad Request` | Unsupported extension, empty file, or unparseable content. |
-| `413 Payload Too Large` | Upload exceeds the configured size limit. |
+| `413 Content Too Large` | Upload exceeds the configured size limit. |
 | `422 Unprocessable Entity` | The `file` field is missing from the request. |
 
 ## `GET /datasets/{id}`

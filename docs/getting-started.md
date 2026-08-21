@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Python 3.11 or newer
+- Python 3.14 or newer (pinned in `.python-version`; `uv` will fetch it if missing)
 - [uv](https://docs.astral.sh/uv/) for dependency and environment management
 
 ## Installation
@@ -63,10 +63,27 @@ curl http://127.0.0.1:8000/datasets/{id}
 
 See the [API Reference](api-reference.md) for the complete response shape.
 
+## Sample datasets
+
+The repository ships three datasets under [`samples/`](../samples/) for trying the service out:
+
+| File | What it demonstrates |
+| --- | --- |
+| `clean.csv` | 200 rows with no seeded problems — scores 100. |
+| `customers.csv` | 509 rows with missing values, duplicate rows, a constant column, and a correlated pair — scores 82. |
+| `products.json` | A five-row JSON example used throughout the [API Reference](api-reference.md). |
+
 ## Running tests
 
 ```bash
 uv run pytest
+```
+
+Lint and format with ruff:
+
+```bash
+uv run ruff check .
+uv run ruff format .
 ```
 
 ## Adding dependencies

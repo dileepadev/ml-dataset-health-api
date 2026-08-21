@@ -46,7 +46,9 @@ The `profiling/` package has no FastAPI imports. It takes a DataFrame and return
 
 ## Design decisions
 
-**pandas over Polars.** The README lists both. `v0.1.0` uses pandas — it is the more familiar option and the datasets in scope fit comfortably in memory. Polars becomes worth revisiting if large-file performance becomes a real constraint.
+**pandas over Polars.** The README lists both. `v0.1.0` uses pandas 3 — it is the more familiar option and the datasets in scope fit comfortably in memory. Polars becomes worth revisiting if large-file performance becomes a real constraint.
+
+pandas 3 matters here for one reason: text columns now get the `str` dtype instead of `object`. A column left as `object` therefore already signals inconsistent content, which is what the mixed-type check keys off.
 
 **Standard-library `sqlite3`.** Reports are written once and read by ID. That does not justify an ORM, so persistence is a single table and a few parameterised queries.
 
@@ -72,4 +74,13 @@ CREATE TABLE IF NOT EXISTS reports (
 
 ## Error handling
 
-Validation failures raise `HTTPException` from the loader and surface as `4xx` responses with a `detail` message. The router layer does not swallow errors — the mapping between failure and status code is described in the [API Reference](api-reference.md#errors).
+The loader raises plain domain exceptions — `DatasetError` and its subclass `DatasetTooLargeError` — rather than `HTTPException`. That keeps the profiling package free of FastAPI imports and testable on its own.
+
+The router owns the translation to HTTP:
+
+| Exception | Status |
+| --- | --- |
+| `DatasetTooLargeError` | `413 Content Too Large` |
+| `DatasetError` | `400 Bad Request` |
+
+Upload size is checked from the declared `UploadFile.size` *before* the body is read, so an oversized file is rejected without pulling it into memory. The full mapping between failure and status code is in the [API Reference](api-reference.md).
