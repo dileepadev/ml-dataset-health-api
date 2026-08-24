@@ -17,7 +17,7 @@ Changes are organized into the following categories:
 
 **Added:**
 
-- FastAPI service exposing `POST /datasets/profile`, `GET /datasets/{id}`, and `GET /health`, with Swagger UI at `/docs`.
+- FastAPI service exposing `POST /datasets/profile`, `GET /datasets/{id}`, and `GET /health`.
 - CSV and JSON dataset ingestion via file upload, with validation for extension, size, and parseability.
 - Dataset profiling: row and column counts, per-column data types, missing values, duplicate rows, and unique counts.
 - Statistical analysis of numeric columns: min, max, mean, median, and standard deviation.
@@ -27,8 +27,9 @@ Changes are organized into the following categories:
 - Weighted dataset health score from 0 to 100, with an ML readiness band and plain-language recommendations.
 - SQLite persistence for generated reports, retrievable by ID.
 - Configuration through `MDH_`-prefixed environment variables.
+- Interactive API reference rendered by Scalar at `/docs`, with a root route at `/` linking to it.
 - Sample datasets under `samples/` and a documentation set under `docs/`.
-- Test suite of 61 tests covering the profiling functions, scoring, and all three endpoints.
+- Test suite of 63 tests covering the profiling functions, scoring, and all three endpoints.
 
 <!-- e.g., -->
 <!-- Unreleased -->

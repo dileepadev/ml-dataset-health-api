@@ -22,7 +22,7 @@ Tracked in [#1](https://github.com/dileepadev/ml-dataset-health-api/issues/1). T
 
 #### 2. API skeleton
 
-- [x] Task 7: Create the FastAPI app with title, description, and version so Swagger UI is populated.
+- [x] Task 7: Create the FastAPI app with title, description, and version so the OpenAPI schema is populated.
 - [x] Task 8: Implement `GET /health` returning service status and version.
 - [x] Task 9: Wire routers for `health` and `datasets` under `app/routers/`.
 - [x] Task 10: Add consistent JSON error responses (FastAPI's `HTTPException` already emits a uniform `detail` body, so no custom handler was needed).
@@ -79,6 +79,7 @@ Tracked in [#1](https://github.com/dileepadev/ml-dataset-health-api/issues/1). T
 - **Task 10** — no custom exception handler; `HTTPException` already returns a uniform `{"detail": ...}` body.
 - **Task 25** — the scoring model was revised during testing. The originally planned share-of-cells severity scored a visibly broken dataset at 96/100 because single-column problems were diluted across the dataset and structural defects were divided by the column count. Missing values and outliers are now measured on the worst affected column, and structural defects carry a flat per-instance cost. See [docs/profiling.md](docs/profiling.md#health-score).
 - **Task 31** — three samples rather than two: `clean.csv`, `customers.csv`, and `products.json` (used as the API reference example).
+- **Task 35** — the interactive reference at `/docs` is rendered by [Scalar](https://github.com/scalar/scalar) rather than FastAPI's bundled Swagger UI. FastAPI's `docs_url` and `redoc_url` are disabled and a `docs` router serves `/docs` from the same `/openapi.json` schema, so the swap is presentation-only. The same router adds a root route at `/`, which previously returned a bare `404`.
 
 ### Deferred
 
