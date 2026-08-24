@@ -45,31 +45,33 @@ Thank you for your interest in contributing to [ml-dataset-health-api](https://g
 
 ## Development Setup
 
-This project uses [uv](https://docs.astral.sh/uv/) for environments and packaging. Python 3.12 or newer is required.
+This project uses [uv](https://docs.astral.sh/uv/) for environments and packaging. Python 3.14 or newer is required — the version is pinned in [.python-version](.python-version), and `uv` fetches it if it is missing.
 
 ```bash
 # Install dependencies (creates .venv automatically)
 uv sync --all-groups
 
+# Run the service locally
+uv run fastapi dev app/main.py
+
 # Run the test suite
 uv run pytest
 
-# Lint, format, and type-check - all three must pass before you open a PR
+# Lint and format - both must pass before you open a PR
 uv run ruff check .
 uv run ruff format .
-uv run mypy
 ```
 
-CI runs exactly these checks, plus `markdownlint` across all Markdown files, on every pull request.
+There is no need to activate the virtual environment; prefix commands with `uv run`. See [docs/getting-started.md](docs/getting-started.md) for the full walkthrough.
 
 ### Code style
 
-Style is enforced by `ruff`, configured in [pyproject.toml](pyproject.toml) — there is no separate style document to read. Types are checked by `mypy` in strict mode, so new code needs full annotations.
+Style is enforced by `ruff`, configured in [pyproject.toml](pyproject.toml) — there is no separate style document to read. Run `ruff format` rather than hand-wrapping lines; the project uses a 96-character limit, not ruff's default.
 
 Two conventions the tooling cannot enforce, both of which matter here:
 
-- **Detectors read traces, never model text.** A model can refuse in prose while calling the tool anyway. If a check reads what the model *said*, it is not a detector.
-- **Corpus payloads stay inside the safety rules.** They are documented in the [threat model](docs/threat-model.md#safety-rules-for-the-corpus) and are not negotiable.
+- **`app/profiling/` never imports FastAPI.** The profiling package takes a DataFrame and returns dictionaries. It raises domain exceptions such as `DatasetError`, and the router translates those into HTTP responses. This is what keeps the analysis logic testable without spinning up the app — see [docs/architecture.md](docs/architecture.md#error-handling).
+- **New behaviour ships with tests.** Every profiling function has unit tests under [tests/](tests/), and every endpoint has API tests driven by `TestClient`. A change that adds a check or an endpoint without a test will be asked for one.
 
 ## Guidelines
 
