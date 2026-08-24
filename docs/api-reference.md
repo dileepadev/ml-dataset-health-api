@@ -2,7 +2,7 @@
 
 Base URL (local): `http://127.0.0.1:8000`
 
-All responses are JSON. Interactive documentation is generated automatically by FastAPI at `/docs`.
+All responses are JSON. FastAPI generates the OpenAPI schema at `/openapi.json`, and [Scalar](https://github.com/scalar/scalar) renders it as interactive documentation at `/docs`.
 
 ## Endpoints
 

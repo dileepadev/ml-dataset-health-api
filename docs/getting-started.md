@@ -25,7 +25,7 @@ Start the development server with auto-reload:
 uv run fastapi dev app/main.py
 ```
 
-The service starts at `http://127.0.0.1:8000`, and interactive Swagger UI is served at `http://127.0.0.1:8000/docs`.
+The service starts at `http://127.0.0.1:8000`, and the interactive API reference is served at `http://127.0.0.1:8000/docs`. Opening `http://127.0.0.1:8000/` links straight to it.
 
 For a production-style run without reload:
 

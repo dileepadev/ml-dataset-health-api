@@ -46,7 +46,7 @@ uv sync
 uv run fastapi dev app/main.py
 ```
 
-The service starts at `http://127.0.0.1:8000`, with Swagger UI at `/docs`.
+The service starts at `http://127.0.0.1:8000`, with the API reference at `/docs`.
 
 Profile one of the bundled sample datasets:
 
@@ -105,7 +105,7 @@ GET  /datasets/{id}
 GET  /health
 ```
 
-Interactive API documentation is available through FastAPI's built-in Swagger UI.
+Interactive API documentation is served at `/docs` by [Scalar](https://github.com/scalar/scalar), rendered from the OpenAPI schema at `/openapi.json`. Visiting `/` links through to it.
 
 ## Documentation
 
@@ -123,6 +123,7 @@ Full documentation lives in [docs/](docs/):
 * **Python**
 * **uv**
 * **FastAPI**
+* **Scalar**
 * **Pydantic**
 * **Pandas**
 * **NumPy**

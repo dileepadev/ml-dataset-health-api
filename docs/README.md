@@ -15,5 +15,5 @@ Documentation for **ML Dataset Health API** — a lightweight FastAPI service th
 
 - [README](../README.md) — project overview
 - [TODO](../TODO.md) — release plan
-- Swagger UI — `http://127.0.0.1:8000/docs` once the service is running
+- API reference (Scalar) — `http://127.0.0.1:8000/docs` once the service is running
 - [samples/](../samples/) — example datasets used by the docs and tests
