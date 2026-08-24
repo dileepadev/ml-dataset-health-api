@@ -94,3 +94,16 @@ def test_openapi_schema_documents_every_endpoint(client):
     assert "/health" in paths
     assert "/datasets/profile" in paths
     assert "/datasets/{dataset_id}" in paths
+
+
+def test_scalar_docs_are_served_at_docs(client):
+    response = client.get("/docs")
+    assert response.status_code == 200
+    assert "Scalar" in response.text
+    assert client.get("/scalar").status_code == 404
+
+
+def test_root_links_to_docs(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert 'href="/docs"' in response.text
