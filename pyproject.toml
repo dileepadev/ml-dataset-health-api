@@ -12,6 +12,7 @@ dependencies = [
     "pandas>=3.0.5",
     "pydantic>=2.13.4",
     "python-multipart>=0.0.32",
+    "scalar-fastapi>=1.8.2",
 ]
 
 [dependency-groups]

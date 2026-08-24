@@ -6,7 +6,7 @@ from fastapi import FastAPI
 
 from app import storage
 from app.config import settings
-from app.routers import datasets, health
+from app.routers import datasets, docs, health
 
 
 @asynccontextmanager
@@ -24,7 +24,11 @@ app = FastAPI(
     ),
     version=settings.version,
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
 )
 
+
+app.include_router(docs.router)
 app.include_router(health.router)
 app.include_router(datasets.router)
