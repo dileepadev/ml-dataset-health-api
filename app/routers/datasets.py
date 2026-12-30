@@ -13,13 +13,15 @@ router = APIRouter(prefix="/datasets", tags=["datasets"])
 
 
 @router.post("/profile", summary="Profile a dataset")
-async def profile_dataset(file: Annotated[UploadFile, File()]) -> Report:
+def profile_dataset(file: Annotated[UploadFile, File()]) -> Report:
     """Analyse an uploaded CSV or JSON dataset and store the resulting report."""
+    # Deliberately not async: FastAPI runs it in a worker thread, so a long
+    # profile does not hold up other requests.
     try:
         # Check the declared size before reading, so oversized uploads are
         # rejected without pulling the whole body into memory.
         validate_upload(file.filename or "", file.size)
-        content = await file.read()
+        content = file.file.read()
         df = load_dataset(file.filename or "", content)
     except DatasetTooLargeError as exc:
         raise HTTPException(
