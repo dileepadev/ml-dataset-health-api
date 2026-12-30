@@ -45,11 +45,17 @@ def load_dataset(filename: str, content: bytes) -> pd.DataFrame:
 
     if df.empty and df.shape[1] == 0:
         raise DatasetError("Dataset contains no columns.")
+    if df.empty:
+        raise DatasetError("Dataset contains no rows.")
     return df
 
 
 def _read_csv(content: bytes) -> pd.DataFrame:
     try:
+        # When rows have more values than the header, pandas uses the first ones
+        # as an index and reports every column under the wrong name. Reading the
+        # start of the file without a header makes that an error instead.
+        pd.read_csv(io.BytesIO(content), header=None, nrows=2)
         return pd.read_csv(io.BytesIO(content))
     except pd.errors.EmptyDataError as exc:
         raise DatasetError("CSV file contains no data.") from exc

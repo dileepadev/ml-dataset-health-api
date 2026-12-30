@@ -23,13 +23,16 @@ class HealthResponse(BaseModel):
 
 
 class ColumnStats(BaseModel):
-    """Descriptive statistics. Only produced for numeric columns."""
+    """Descriptive statistics. Only produced for numeric columns.
 
-    min: float
-    max: float
-    mean: float
-    median: float
-    std: float
+    A statistic is null when it is too large for a 64-bit float.
+    """
+
+    min: float | None
+    max: float | None
+    mean: float | None
+    median: float | None
+    std: float | None
 
 
 class ColumnProfile(BaseModel):

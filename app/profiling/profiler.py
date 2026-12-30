@@ -12,7 +12,12 @@ from app.config import settings
 
 
 def profile_dataframe(df: pd.DataFrame) -> dict:
-    """Produce the full metric set for a dataset."""
+    """Produce the full metric set for a dataset.
+
+    Infinite values count as missing: no model can train on them, and they would
+    make the mean and standard deviation of the column meaningless.
+    """
+    df = _infinite_to_missing(df)
     rows, columns = int(df.shape[0]), int(df.shape[1])
     duplicate_rows = int(df.duplicated().sum()) if rows else 0
 
@@ -24,6 +29,13 @@ def profile_dataframe(df: pd.DataFrame) -> dict:
         "column_profiles": [_profile_column(df[name], name, rows) for name in df.columns],
         "correlations": _correlations(df),
     }
+
+
+def _infinite_to_missing(df: pd.DataFrame) -> pd.DataFrame:
+    floats = df.select_dtypes(include=["float"]).columns
+    if floats.empty:
+        return df
+    return df.assign(**{name: df[name].where(np.isfinite(df[name])) for name in floats})
 
 
 def _profile_column(series: pd.Series, name: str, rows: int) -> dict:
@@ -57,13 +69,18 @@ def _stats(non_null: pd.Series) -> dict | None:
     if non_null.empty:
         return None
     return {
-        "min": round(float(non_null.min()), 4),
-        "max": round(float(non_null.max()), 4),
-        "mean": round(float(non_null.mean()), 4),
-        "median": round(float(non_null.median()), 4),
+        "min": _rounded(non_null.min()),
+        "max": _rounded(non_null.max()),
+        "mean": _rounded(non_null.mean()),
+        "median": _rounded(non_null.median()),
         # A single value has no spread; pandas returns NaN, which is not valid JSON.
-        "std": round(float(non_null.std()), 4) if len(non_null) > 1 else 0.0,
+        "std": _rounded(non_null.std()) if len(non_null) > 1 else 0.0,
     }
+
+
+def _rounded(value: float) -> float | None:
+    """Round a statistic, or return None when it overflowed the float range."""
+    return round(float(value), 4) if np.isfinite(value) else None
 
 
 def _count_outliers(non_null: pd.Series) -> int:

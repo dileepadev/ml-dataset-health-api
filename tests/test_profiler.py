@@ -2,6 +2,7 @@
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from app.profiling.profiler import profile_dataframe
 
@@ -123,6 +124,24 @@ def test_empty_dataset_does_not_divide_by_zero():
     profile = profile_dataframe(pd.DataFrame({"a": pd.Series(dtype="float64")}))
     assert profile["rows"] == 0
     assert column(profile, "a")["missing_percentage"] == 0.0
+
+
+def test_infinite_values_count_as_missing():
+    df = pd.DataFrame({"a": [1.0, np.inf, 3.0, -np.inf], "b": [1, 2, 3, 4]})
+    profile = profile_dataframe(df)
+    a = column(profile, "a")
+    assert a["missing_count"] == 2
+    assert a["stats"]["max"] == 3.0
+    assert a["stats"]["mean"] == 2.0
+    # The caller's frame is left alone.
+    assert np.isinf(df["a"]).sum() == 2
+
+
+@pytest.mark.filterwarnings("ignore:overflow:RuntimeWarning")
+def test_statistic_that_overflows_is_none():
+    stats = column(profile_dataframe(pd.DataFrame({"a": [1.7e308, 1.6e308]})), "a")["stats"]
+    assert stats["max"] == 1.7e308
+    assert stats["mean"] is None
 
 
 def test_all_values_are_json_safe(messy_frame):

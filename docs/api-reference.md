@@ -137,7 +137,8 @@ The example below is the real response for [`samples/products.json`](../samples/
 
 ### Field notes
 
-- `outlier_count` and `stats` are `null` for non-numeric columns.
+- `outlier_count` and `stats` are `null` for non-numeric columns. A single statistic is `null` if it is too large for a 64-bit float.
+- `missing_count` includes infinite values.
 - `dtype` reflects pandas 3 dtypes, so text columns report `str` rather than `object`. A column left as `object` is one holding mixed value types.
 - `correlations` lists only pairs at or above the high-correlation threshold (`|r| >= 0.95`), strongest first.
 - `issues` are sorted worst first, and `recommendations` follow the same order.
@@ -148,7 +149,7 @@ The example below is the real response for [`samples/products.json`](../samples/
 
 | Status | Condition |
 | --- | --- |
-| `400 Bad Request` | Unsupported extension, empty file, or unparseable content. JSON that is nested too deeply, or whose column names are not valid Unicode, counts as unparseable. |
+| `400 Bad Request` | Unsupported extension, empty file, a dataset with no rows, CSV rows with more values than the header, or unparseable content. JSON that is nested too deeply, or whose column names are not valid Unicode, counts as unparseable. |
 | `413 Content Too Large` | Upload exceeds the configured size limit. |
 | `422 Unprocessable Entity` | The `file` field is missing from the request. |
 

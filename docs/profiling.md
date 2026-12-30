@@ -10,7 +10,7 @@ Every uploaded dataset runs through the same set of checks.
 | --- | --- | --- |
 | Shape | dataset | Row count and column count. |
 | Data types | all columns | The inferred dtype of each column. |
-| Missing values | all columns | Null count and percentage per column. |
+| Missing values | all columns | Null count and percentage per column. Infinite values count as null. |
 | Duplicate rows | dataset | Count and percentage of fully duplicated rows. |
 | Duplicate values | identifier-like columns | Repeated values where uniqueness is expected. |
 | Descriptive statistics | numeric columns | Min, max, mean, median, and standard deviation. |
@@ -18,6 +18,10 @@ Every uploaded dataset runs through the same set of checks.
 | Correlation | numeric columns | Pearson correlation, with highly correlated pairs flagged. |
 | Constant columns | all columns | Columns with a single distinct value. |
 | Mixed types | object columns | Columns holding more than one Python value type. |
+
+### Missing values
+
+Empty cells and `null` are missing. So are infinite numbers, such as `inf` in a CSV: no model can train on them, and one of them would make the mean and standard deviation of its column meaningless. Every other check works on the values that remain.
 
 ### Outlier detection
 

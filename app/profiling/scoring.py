@@ -74,7 +74,11 @@ def readiness_band(score: int) -> str:
 
 def build_recommendations(issues: list[dict], profile: dict) -> list[str]:
     """Plain-language next steps, in the same order as the issues."""
-    correlations = {pair["column_a"]: pair for pair in profile["correlations"]}
+    # A column can be in several pairs. Issues and pairs are both sorted strongest
+    # first, so taking the next pair for the column keeps them matched.
+    pairs_by_column: dict[str, list[dict]] = {}
+    for pair in profile["correlations"]:
+        pairs_by_column.setdefault(pair["column_a"], []).append(pair)
     recommendations: list[str] = []
 
     for issue in issues:
@@ -93,9 +97,7 @@ def build_recommendations(issues: list[dict], profile: dict) -> list[str]:
         elif kind == "mixed_types":
             text = f"Normalise value types in {column}"
         elif kind == "high_correlation":
-            pair = correlations.get(column)
-            if pair is None:
-                continue
+            pair = pairs_by_column[column].pop(0)
             text = (
                 f"Consider dropping {pair['column_a']} or {pair['column_b']} "
                 f"- correlation {pair['correlation']}"
