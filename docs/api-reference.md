@@ -42,6 +42,7 @@ Constraints:
 - Supported extensions: `.csv`, `.json`
 - Maximum upload size: 50 MB (configurable in `app/config.py`)
 - JSON must be an array of objects, or an object of column arrays
+- Arrays and objects inside a JSON cell are profiled as text
 
 ### Example
 
@@ -147,7 +148,7 @@ The example below is the real response for [`samples/products.json`](../samples/
 
 | Status | Condition |
 | --- | --- |
-| `400 Bad Request` | Unsupported extension, empty file, or unparseable content. |
+| `400 Bad Request` | Unsupported extension, empty file, or unparseable content. JSON that is nested too deeply, or whose column names are not valid Unicode, counts as unparseable. |
 | `413 Content Too Large` | Upload exceeds the configured size limit. |
 | `422 Unprocessable Entity` | The `file` field is missing from the request. |
 

@@ -2,6 +2,7 @@
 
 import json
 
+import pandas as pd
 import pytest
 
 from app.config import settings
@@ -64,3 +65,30 @@ def test_rejects_oversized_upload(monkeypatch):
 
 def test_validate_upload_returns_suffix():
     assert validate_upload("Data.CSV", 100) == ".csv"
+
+
+# --- JSON that parses but is awkward to tabulate ---
+
+
+def test_nested_json_values_become_text():
+    payload = b'[{"tags": [1, 2], "meta": {"a": 1, "b": 2}}, {"tags": null, "meta": {"b": 2, "a": 1}}]'
+    df = load_dataset("data.json", payload)
+    assert df["tags"].iloc[0] == "[1, 2]"
+    assert pd.isna(df["tags"].iloc[1])
+    # Key order does not make two objects different.
+    assert df["meta"].nunique() == 1
+
+
+def test_rejects_deeply_nested_json():
+    with pytest.raises(DatasetError, match="nested too deeply"):
+        load_dataset("data.json", b"[" * 200_000)
+
+
+def test_rejects_json_integer_too_long_to_convert():
+    with pytest.raises(DatasetError, match="Could not parse JSON"):
+        load_dataset("data.json", b'[{"a": ' + b"9" * 5000 + b"}]")
+
+
+def test_rejects_column_name_that_is_not_valid_unicode():
+    with pytest.raises(DatasetError, match="not valid Unicode"):
+        load_dataset("data.json", b'[{"\\ud800": 1}]')
