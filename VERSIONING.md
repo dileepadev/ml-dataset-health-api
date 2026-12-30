@@ -45,7 +45,7 @@ All notable changes are documented in the [CHANGELOG.md](CHANGELOG.md) file.
 1. Complete all features and fixes planned for the release
 2. Update the `CHANGELOG.md` with categorized entries:  
    - **Added**, **Changed**, **Fixed**, **Removed**
-3. Bump the version number in `pyproject.toml` (and refresh `uv.lock` with `uv lock`)
+3. Bump the version number in `pyproject.toml` and `app/config.py` (and refresh `uv.lock` with `uv lock`)
 4. Commit changes with a version-related message (e.g. `chore: Release v1.2.0`)
 5. Tag the release:
 

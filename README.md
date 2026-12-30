@@ -150,11 +150,10 @@ This project focuses on practical AI/ML engineering fundamentals:
 * Train/test leakage detection
 * Feature distribution comparison
 * Dataset version comparison
-* ML readiness scoring
 * Data profiling dashboard
 * Great Expectations integration
 * Automated profiling reports
 
 ## License
 
-MIT
+[MIT](LICENSE)
