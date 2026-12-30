@@ -60,8 +60,12 @@ def _read_csv(content: bytes) -> pd.DataFrame:
 def _read_json(content: bytes) -> pd.DataFrame:
     try:
         payload = json.loads(content)
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    # ValueError covers malformed JSON, bad encoding, and integers too long for
+    # Python to convert.
+    except ValueError as exc:
         raise DatasetError(f"Could not parse JSON file: {exc}") from exc
+    except RecursionError as exc:
+        raise DatasetError("JSON is nested too deeply.") from exc
 
     if not isinstance(payload, (list, dict)):
         raise DatasetError("JSON must be an array of objects or an object of column arrays.")
@@ -69,6 +73,38 @@ def _read_json(content: bytes) -> pd.DataFrame:
         raise DatasetError("JSON array must contain objects.")
 
     try:
-        return pd.DataFrame(payload)
-    except ValueError as exc:
+        df = pd.DataFrame(payload)
+        _check_column_names(df)
+        return _flatten_nested_values(df)
+    except (ValueError, OverflowError) as exc:
         raise DatasetError(f"Could not build a table from JSON: {exc}") from exc
+    except RecursionError as exc:
+        raise DatasetError("JSON is nested too deeply.") from exc
+
+
+def _check_column_names(df: pd.DataFrame) -> None:
+    """Reject names that JSON can escape but UTF-8 cannot encode, such as "\\ud800"."""
+    for name in df.columns:
+        try:
+            str(name).encode()
+        except UnicodeEncodeError as exc:
+            raise DatasetError(f"Column name {name!r} is not valid Unicode.") from exc
+
+
+def _flatten_nested_values(df: pd.DataFrame) -> pd.DataFrame:
+    """Replace arrays and objects inside cells with their JSON text.
+
+    Lists and dictionaries cannot be hashed, so unique values and duplicate rows
+    could not be counted. Keys are sorted so that equal objects stay equal.
+    """
+    for name in df.columns[df.dtypes == object]:
+        nested = df[name].map(lambda value: isinstance(value, (list, dict)))
+        if nested.any():
+            df[name] = df[name].map(_to_json_text)
+    return df
+
+
+def _to_json_text(value: object) -> object:
+    if isinstance(value, (list, dict)):
+        return json.dumps(value, sort_keys=True)
+    return value

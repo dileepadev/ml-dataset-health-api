@@ -78,6 +78,15 @@ def test_malformed_json_returns_400(client):
     assert response.status_code == 400
 
 
+def test_nested_json_values_are_profiled(client):
+    payload = b'[{"id": 1, "tags": ["a"]}, {"id": 2, "tags": ["a"]}, {"id": 2, "tags": ["a"]}]'
+    response = client.post(
+        "/datasets/profile", files={"file": ("data.json", payload, "application/json")}
+    )
+    assert response.status_code == 200
+    assert response.json()["duplicate_rows"] == 1
+
+
 def test_oversized_upload_returns_413(client, monkeypatch):
     monkeypatch.setattr(settings, "max_upload_bytes", 8)
     response = client.post("/datasets/profile", files={"file": ("data.csv", CSV, "text/csv")})
