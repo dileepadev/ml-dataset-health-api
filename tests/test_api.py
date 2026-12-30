@@ -2,6 +2,8 @@
 
 import asyncio
 import json
+import tomllib
+from pathlib import Path
 
 from app.config import settings
 from app.routers import datasets
@@ -13,6 +15,12 @@ def test_health_endpoint(client):
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "version": settings.version}
+
+
+def test_version_matches_the_package():
+    """The version is written in two places, and a release has to change both."""
+    pyproject = tomllib.loads(Path("pyproject.toml").read_text())
+    assert settings.version == pyproject["project"]["version"]
 
 
 def test_profile_csv_returns_a_report(client):

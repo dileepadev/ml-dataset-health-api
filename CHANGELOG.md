@@ -11,9 +11,9 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
-- Changes for the next release are available in development branches.
+## [v0.1.0] - 2026-12-31
 
-## [v0.1.0]
+The first release: upload a CSV or JSON dataset and get a data quality and ML readiness report.
 
 **Added:**
 
@@ -29,14 +29,21 @@ Changes are organized into the following categories:
 - Configuration through `MDH_`-prefixed environment variables.
 - Interactive API reference rendered by Scalar at `/docs`, with a root route at `/` linking to it.
 - Sample datasets under `samples/` and a documentation set under `docs/`.
-- Test suite of 63 tests covering the profiling functions, scoring, and all three endpoints.
+- Test suite of 84 tests covering the profiling functions, scoring, storage, and all three endpoints.
+- CI that runs lint, formatting, tests and Markdown lint on every pull request, and profiles a sample dataset against a running service.
 
-<!-- e.g., -->
-<!-- Unreleased -->
-<!-- v2.0.0 -->
-<!-- v1.1.0 -->
-<!-- v1.0.0 -->
-<!-- v0.0.1 -->
+**Fixed:**
 
-[Unreleased]: https://github.com/dileepadev/ml-dataset-health-api/branches
+Problems found while preparing the release.
+
+- JSON uploads with arrays or objects inside a cell failed with a `500`. Those values are now profiled as text.
+- JSON that is nested too deeply, holds an integer too long to convert, or has a column name that is not valid Unicode now gets a `400` instead of a `500`.
+- A dataset with no rows scored 100 and was called `ready`. It is now refused.
+- CSV rows longer than the header shifted every column by one or more places. They are now refused.
+- Infinite values gave `null` statistics and no issue. They now count as missing.
+- A column correlated with several others got a recommendation for only one of the pairs.
+- Profiling a dataset held up every other request until it finished.
+- SQLite connections were left open after use.
+
+[Unreleased]: https://github.com/dileepadev/ml-dataset-health-api/compare/v0.1.0...HEAD
 [v0.1.0]: https://github.com/dileepadev/ml-dataset-health-api/releases/tag/v0.1.0

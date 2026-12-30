@@ -71,7 +71,14 @@ Tracked in [#1](https://github.com/dileepadev/ml-dataset-health-api/issues/1). T
 - [x] Task 35: Write the documentation set under [docs/](docs/).
 - [x] Task 36: Update the README with a quickstart section linking to the docs.
 - [x] Task 37: Verify the example response in the README matches the implemented output.
-- [ ] Task 38: Tag and publish `v0.1.0`.
+- [x] Task 38: Tag and publish `v0.1.0`.
+
+#### 9. Found while preparing the release
+
+- [x] Stop JSON uploads from failing with a server error ([#2](https://github.com/dileepadev/ml-dataset-health-api/issues/2)).
+- [x] Correct reports that were silently wrong ([#3](https://github.com/dileepadev/ml-dataset-health-api/issues/3)).
+- [x] Keep answering while a dataset is profiled ([#4](https://github.com/dileepadev/ml-dataset-health-api/issues/4)).
+- [x] Add CI ([#5](https://github.com/dileepadev/ml-dataset-health-api/issues/5)).
 
 #### Changes from the original plan
 
