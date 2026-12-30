@@ -62,6 +62,8 @@ uv run ruff check .
 uv run ruff format .
 ```
 
+[CI](.github/workflows/ci.yml) runs the same checks on every pull request, lints the Markdown files, and profiles a sample dataset against a running service.
+
 There is no need to activate the virtual environment; prefix commands with `uv run`. See [docs/getting-started.md](docs/getting-started.md) for the full walkthrough.
 
 ### Code style
@@ -83,6 +85,7 @@ Two conventions the tooling cannot enforce, both of which matter here:
 - Refer to the following templates and guidelines before submitting your changes:
   - [ml-dataset-health-api/](./) - Root directory of the repository
     - [.github/](./.github) - GitHub-specific files (workflows, templates, etc.)
+      - [workflows/ci.yml](./.github/workflows/ci.yml) - Checks that run on every pull request
       - [ISSUE_TEMPLATE/](./.github/ISSUE_TEMPLATE) - Contains all issue templates
         - [bug_report.md](./.github/ISSUE_TEMPLATE/bug_report.md) - Template for reporting bugs
         - [documentation_update.md](./.github/ISSUE_TEMPLATE/documentation_update.md) - Template for documentation updates
