@@ -91,3 +91,13 @@ def test_clean_dataset_has_no_recommendations():
     df = pd.DataFrame({"a": [1.0, 2.0, 3.0, 4.0], "b": ["w", "x", "y", "z"]})
     profile = profile_dataframe(df)
     assert build_recommendations(build_issues(profile), profile) == []
+
+
+def test_every_correlated_pair_gets_a_recommendation():
+    """`a` is in two pairs, and neither may hide the other."""
+    df = pd.DataFrame({"a": [1, 2, 3, 4], "b": [2, 4, 6, 8], "c": [3, 6, 9.1, 12]})
+    profile = profile_dataframe(df)
+    text = " ".join(build_recommendations(build_issues(profile), profile))
+    assert len(profile["correlations"]) == 3
+    for pair in ("a or b", "a or c", "b or c"):
+        assert pair in text
