@@ -1,5 +1,7 @@
 # ML Dataset Health API
 
+[![CI](https://github.com/dileepadev/ml-dataset-health-api/actions/workflows/ci.yml/badge.svg)](https://github.com/dileepadev/ml-dataset-health-api/actions/workflows/ci.yml)
+
 > A lightweight FastAPI service for profiling datasets and detecting ML data quality issues.
 
 **Repository:** `ml-dataset-health-api`
