@@ -53,7 +53,7 @@ pandas 3 matters here for one reason: text columns now get the `str` dtype inste
 
 **Standard-library `sqlite3`.** Reports are written once and read by ID. That does not justify an ORM, so persistence is a single table and a few parameterised queries.
 
-**Synchronous profiling.** Profiling a file that fits in memory takes well under a second. Adding a job queue would cost more complexity than it saves, so the request blocks until the report is ready. The upload size limit exists to keep that assumption true.
+**Synchronous profiling.** Profiling a file that fits in memory takes well under a second. Adding a job queue would cost more complexity than it saves, so the request waits until the report is ready. The endpoint runs in a worker thread, so other requests are answered in the meantime. The upload size limit exists to keep that assumption true.
 
 **Scalar for the API reference.** FastAPI's built-in Swagger UI and ReDoc routes are disabled (`docs_url=None`, `redoc_url=None`) and `/docs` is served by [Scalar](https://github.com/scalar/scalar) instead, from the same `/openapi.json` schema FastAPI already generates. The schema stays the single source of truth, so the swap is presentation-only. The documentation routes live in their own router with `include_in_schema=False`, which keeps them out of the schema they render.
 

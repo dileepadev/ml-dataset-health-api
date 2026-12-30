@@ -1,8 +1,10 @@
 """Endpoint behaviour."""
 
+import asyncio
 import json
 
 from app.config import settings
+from app.routers import datasets
 
 CSV = b"id,age,city\n1,30,Colombo\n2,41,Kandy\n3,25,Galle\n"
 
@@ -49,6 +51,24 @@ def test_report_is_retrievable_by_id(client):
     fetched = client.get(f"/datasets/{created['id']}")
     assert fetched.status_code == 200
     assert fetched.json() == created
+
+
+def test_profiling_runs_off_the_event_loop(client, monkeypatch):
+    """On the event loop, one large dataset would hold up every other request."""
+    on_event_loop = []
+    build_report = datasets.build_report
+
+    def spy(*args):
+        try:
+            asyncio.get_running_loop()
+            on_event_loop.append(True)
+        except RuntimeError:
+            on_event_loop.append(False)
+        return build_report(*args)
+
+    monkeypatch.setattr(datasets, "build_report", spy)
+    client.post("/datasets/profile", files={"file": ("data.csv", CSV, "text/csv")})
+    assert on_event_loop == [False]
 
 
 def test_unknown_report_returns_404(client):

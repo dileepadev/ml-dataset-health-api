@@ -7,6 +7,8 @@ can be listed or filtered later without parsing every blob.
 
 import json
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from app.config import settings
 
@@ -23,15 +25,21 @@ CREATE TABLE IF NOT EXISTS reports (
 """
 
 
-def _connect() -> sqlite3.Connection:
-    """Open a connection.
+@contextmanager
+def _connect() -> Iterator[sqlite3.Connection]:
+    """Open a connection, commit on success, and always close it.
 
     A fresh connection per call keeps this safe across the threadpool FastAPI
-    uses to run synchronous endpoints.
+    uses to run synchronous endpoints. The connection's own context manager
+    commits or rolls back, but leaves it open.
     """
     connection = sqlite3.connect(settings.database_path)
-    connection.row_factory = sqlite3.Row
-    return connection
+    try:
+        connection.row_factory = sqlite3.Row
+        with connection:
+            yield connection
+    finally:
+        connection.close()
 
 
 def init_db() -> None:
