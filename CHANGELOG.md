@@ -11,6 +11,8 @@ Changes are organized into the following categories:
 
 ## [Unreleased]
 
+- Changes for the next release are available in development branches.
+
 ## [v0.1.0] - 2026-12-31
 
 The first release: upload a CSV or JSON dataset and get a data quality and ML readiness report.
@@ -45,5 +47,11 @@ Problems found while preparing the release.
 - Profiling a dataset held up every other request until it finished.
 - SQLite connections were left open after use.
 
-[Unreleased]: https://github.com/dileepadev/ml-dataset-health-api/compare/v0.1.0...HEAD
+<!-- e.g., -->
+<!-- Unreleased -->
+<!-- v2.0.0 -->
+<!-- v0.1.0 -->
+<!-- v0.0.1 -->
+
+[Unreleased]: https://github.com/dileepadev/ml-dataset-health-api/branches
 [v0.1.0]: https://github.com/dileepadev/ml-dataset-health-api/releases/tag/v0.1.0
