@@ -1,6 +1,6 @@
 [project]
 name = "ml-dataset-health-api"
-version = "0.1.0"
+version = "0.1.1"
 description = "A lightweight FastAPI service for profiling datasets and detecting ML data quality issues."
 authors = [
     { name = "dileepadev", email = "251038784+dileepadev@users.noreply.github.com" }
